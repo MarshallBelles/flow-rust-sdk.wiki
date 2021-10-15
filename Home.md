@@ -9,7 +9,7 @@ The Flow SDK Guidelines are defined [here](https://github.com/onflow/sdks).
 #### Quick links to common task instructions
 
 Blocks:
-- [retrieve a block by ID]()
+- [retrieve a block by ID](https://github.com/MarshallBelles/flow-rust-sdk/wiki/Retrieve-a-block-by-ID)
 - [retrieve a block by height]()
 - [retrieve the latest block]()
 
