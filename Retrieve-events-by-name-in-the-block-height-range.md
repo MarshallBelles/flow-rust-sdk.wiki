@@ -9,7 +9,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let result = connection.get_events_for_height_range("my_custom_event", 0, 10000).await?; // this is a lot of blocks to search, just keep that in mind.
 
-    println!("Got Block: {:?}", result);
+    println!("Got Events: {:?}", result);
     Ok(())
 }
 ```
