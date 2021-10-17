@@ -9,7 +9,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let result = connection.get_collection(hex::decode("HEX_ENCODED_COLLECTION_ID")?).await?;
 
-    println!("Got Block: {:?}", result);
+    println!("Got Collection: {:?}", result);
     Ok(())
 }
 ```
