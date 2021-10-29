@@ -194,7 +194,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut connection = FlowConnection::new("grpc://localhost:3569").await?;
 
     let current_block = connection.get_block(None, None, None).await?.block.unwrap();
-    let get_event_response = connection.get_events_for_block_ids("A.1654653399040a61.FlowToken.TokensDeposited", vec![current_block.id]).await?;
+    let get_event_response = connection.get_events_for_block_ids("A.f8d6e0586b0a20c7.FlowToken.TokensDeposited", vec![current_block.id]).await?;
 
     println!("{:?}", get_event_response);
     Ok(())
@@ -204,7 +204,7 @@ Example output:
 ```bash
 flow-rust-sdk-example % cargo run
    Compiling flow-rust-sdk-example v1.2.0 (/Users/marshallbelles/flow-rust-sdk-example)
-    Finished dev [unoptimized + debuginfo] target(s) in 1.75s
+    Finished dev [unoptimized + debuginfo] target(s) in 1.47s
      Running `target/debug/flow-rust-sdk-example`
 EventsResponse { results: [Result { block_id: [25, 92, 87, 52, 96, 192, 159, 157, 155, 244, 220, 159, 178, 103, 175, 38, 142, 36, 116, 247, 15, 253, 9, 118, 241, 192, 52, 177, 107, 214, 5, 239], block_height: 1, events: [], block_timestamp: Some(Timestamp { seconds: 1635528675, nanos: 264376000 }) }] }
 ```
