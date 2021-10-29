@@ -58,7 +58,6 @@ Query the network for block by id, height or get the latest block.
 
 This example depicts ways to get the latest block as well as any other block by height or ID:
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO link to example
 ```rs
 use flow_rust_sdk::*;
 
@@ -96,7 +95,6 @@ An account includes the following data:
 #### Examples
 Example depicts ways to get an account at the latest block and at a specific block height:
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO example link
 ```rs
 use flow_rust_sdk::*;
 
@@ -132,17 +130,16 @@ Retrieve transactions from the network by providing a transaction ID. After a tr
 
 📖 **Transaction status** represents the state of transaction in the blockchain. Status can change until is finalized.
 
-| Status      | Final | Description |
-| ----------- | ----------- | ----------- |
-|   UNKNOWN    |    ❌   |   The transaction has not yet been seen by the network  |
-|   PENDING    |    ❌   |   The transaction has not yet been included in a block   |
-|   FINALIZED    |   ❌     |  The transaction has been included in a block   |
-|   EXECUTED    |   ❌    |   The transaction has been executed but the result has not yet been sealed  |
-|   SEALED    |    ✅    |   The transaction has been executed and the result is sealed in a block  |
-|   EXPIRED    |   ✅     |  The transaction reference block is outdated before being executed    |
+| Status    | Final | Description                                                              |
+| --------- | ----- | ------------------------------------------------------------------------ |
+| UNKNOWN   | ❌     | The transaction has not yet been seen by the network                     |
+| PENDING   | ❌     | The transaction has not yet been included in a block                     |
+| FINALIZED | ❌     | The transaction has been included in a block                             |
+| EXECUTED  | ❌     | The transaction has been executed but the result has not yet been sealed |
+| SEALED    | ✅     | The transaction has been executed and the result is sealed in a block    |
+| EXPIRED   | ✅     | The transaction reference block is outdated before being executed        |
 
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO example link
 ```rs
 use flow_rust_sdk::*;
 
@@ -155,9 +152,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("{:?}", get_account_response);
     Ok(())
 }
-
 ```
+
 Example output from a [`create_account`](https://docs.rs/flow-rust-sdk/3.7.1/flow_rust_sdk/struct.FlowConnection.html#method.create_account) transaction:
+
 ```bash
 flow-rust-sdk-example % cargo run
    Compiling flow-rust-sdk-example v1.2.0 (/Users/marshallbelles/flow-rust-sdk-example)
@@ -168,7 +166,7 @@ TransactionResultResponse { status: Sealed, status_code: 0, error_message: "", e
 
 
 ### Get Events
-[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO specs here
+[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">](https://docs.rs/flow-rust-sdk/latest/flow_rust_sdk/struct.FlowConnection.html#method.get_events_for_block_ids)
 
 Retrieve events by a given type in a specified block height range or through a list of block IDs.
 
@@ -185,7 +183,6 @@ core events, and you should read more about them in [this document](https://docs
 #### Examples
 Example depicts ways to get events within block range or by block IDs:
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO example link
 ```rs
 use flow_rust_sdk::*;
 
@@ -210,7 +207,7 @@ EventsResponse { results: [Result { block_id: [25, 92, 87, 52, 96, 192, 159, 157
 ```
 
 ### Get Collections
-[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO specs here
+[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">](https://docs.rs/flow-rust-sdk/latest/flow_rust_sdk/struct.FlowConnection.html#method.get_collection)
 
 Retrieve a batch of transactions that have been included in the same block, known as ***collections***. 
 Collections are used to improve consensus throughput by increasing the number of transactions per block and they act as a link between a block and a transaction.
@@ -218,18 +215,30 @@ Collections are used to improve consensus throughput by increasing the number of
 📖 **Collection ID** is SHA3-256 hash of the collection payload.
 
 Example retrieving a collection:
-```go
-// TODO get collection
+```rs
+use flow_rust_sdk::*;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut connection = FlowConnection::new("grpc://localhost:3569").await?;
+
+    let get_event_response = connection.get_collection(hex::decode("COLLECTION_HEX_ENCODED_ID")?).await?;
+
+    println!("{:?}", get_event_response);
+    Ok(())
+}
+
 ```
+
 Example output:
 ```bash
 // TODO collection example
 ```
 
 ### Execute Scripts
-[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO specs here
+[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">](https://docs.rs/flow-rust-sdk/latest/flow_rust_sdk/struct.FlowConnection.html#method.execute_script)
 
-Scripts allow you to write arbitrary non-mutating Cadence code on the Flow blockchain and return data. You can learn more about [Cadence and scripts here](https://docs.onflow.org/cadence/language/), but we are now only interested in executing the script code and getting back the data.
+Scripts allow you to write arbitrary non-mutating Cadence code on the Flow blockchain and return data. You can learn more about [Cadence and scripts here](https://docs.onflow.org/cadence/language/).
 
 We can execute a script using the latest state of the Flow blockchain or we can choose to execute the script at a specific time in history defined by a block height or block ID.
 
@@ -237,38 +246,84 @@ We can execute a script using the latest state of the Flow blockchain or we can 
 
 📖 **Block height** expresses the height of the block in the chain.
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO example link
+```rs
+use flow_rust_sdk::*;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut connection = FlowConnection::new("grpc://localhost:3569").await?;
+
+    // Simple script with one argument
+    let script = b"
+        pub fun main(a: Int64): Int64 {
+            return a + 10
+        }
+    ";
+
+    let arg1 = Argument::int64(5).encode();
+    let script_execution_result = connection.execute_script(script.to_vec(), vec![arg1], None, None).await?;
+
+    println!("{:?}", from_slice::<Value>(&script_execution_result.value)?);
+    Ok(())
+}
 ```
-// simple script
-pub fun main(a: Int): Int {
-    return a + 10
-}
-// complex script
-pub struct User {
-    pub var balance: UFix64
-    pub var address: Address
-    pub var name: String
 
-    init(name: String, address: Address, balance: UFix64) {
-        self.name = name
-        self.address = address
-        self.balance = balance
-    }
-}
-
-pub fun main(name: String): User {
-    return User(
-        name: name,
-        address: 0x1,
-        balance: 10.0
-    )
-}
-
-// TODO example for above scripts
-```
 Example output:
 ```bash
-// TODO example output
+flow-rust-sdk-example % cargo run
+   Compiling flow-rust-sdk-example v1.2.0 (/Users/marshallbelles/flow-rust-sdk-example)
+    Finished dev [unoptimized + debuginfo] target(s) in 1.29s
+     Running `target/debug/flow-rust-sdk-example`
+Object({"type": String("Int64"), "value": String("15")})
+```
+
+More complex example:
+```rs
+use flow_rust_sdk::*;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut connection = FlowConnection::new("grpc://localhost:3569").await?;
+
+    // complex script
+    let script = b"
+    pub struct User {
+            pub var balance: UFix64
+            pub var address: Address
+            pub var name: String
+
+            init(name: String, address: Address, balance: UFix64) {
+                self.name = name
+                self.address = address
+                self.balance = balance
+            }
+        }
+
+        pub fun main(name: String): User {
+            return User(
+                name: name,
+                address: 0x1,
+                balance: 10.0
+            )
+        }
+    ";
+
+    let arg1 = Argument::str("my name").encode_str();
+    let script_execution_result = connection
+        .execute_script(script.to_vec(), vec![arg1], None, None)
+        .await?;
+
+    println!("{:?}", from_slice::<Value>(&script_execution_result.value)?);
+    Ok(())
+}
+```
+
+Example output:
+```bash
+flow-rust-sdk-example % cargo run
+    Finished dev [unoptimized + debuginfo] target(s) in 0.11s
+     Running `target/debug/flow-rust-sdk-example`
+Object({"type": String("Struct"), "value": Object({"fields": Array([Object({"name": String("balance"), "value": Object({"type": String("UFix64"), "value": String("10.00000000")})}), Object({"name": String("address"), "value": Object({"type": String("Address"), "value": String("0x0000000000000001")})}), Object({"name": String("name"), "value": Object({"type": String("String"), "value": String("my name")})})]), "id": String("s.54a919087a668e0c201ef7ac4a37d080207114b50de2fa9736752934bd2f97b6.User")})})
 ```
 
 ## Mutate Flow Network
@@ -350,7 +405,6 @@ transaction(greeting: String) {
 }
 ```
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO example link
 ```go
 // TODO example for building a transaction
 ```
