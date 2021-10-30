@@ -647,6 +647,8 @@ Account creation happens inside a transaction, which means that somebody must pa
     let result = connection.create_account(public_keys, payer, payer_private_key, payer_private_key_id).await?;
 ```
 
+[Full account creation example](https://github.com/MarshallBelles/flow-rust-sdk/wiki/Create-a-new-account)
+
 After the account creation transaction has been submitted you can retrieve the new account address by [getting the transaction result](#get-transactions). 
 
 The new account address will be emitted in a system-level `flow.AccountCreated` event.
