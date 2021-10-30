@@ -230,11 +230,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ```
 
-Example output:
-```bash
-// TODO collection example
-```
-
 ### Execute Scripts
 [<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">](https://docs.rs/flow-rust-sdk/latest/flow_rust_sdk/struct.FlowConnection.html#method.execute_script)
 
@@ -384,9 +379,9 @@ A transaction will be rejected if it is submitted past its expiry block. Flow ca
 A transaction expires after `600` blocks are committed on top of the reference block, which takes about 10 minutes at average Mainnet block rates.
 
 ### Build Transactions
-[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO specs here
+[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">](https://docs.rs/flow-rust-sdk/3.7.1/flow_rust_sdk/fn.build_transaction.html)
 
-Building a transaction involves setting the required properties explained above and producing a transaction object. 
+Building a transaction involves setting the required properties explained above and producing a transaction object.
 
 Here we define a simple transaction script that will be used to execute on the network and serve as a good learning example.
 
@@ -405,11 +400,37 @@ transaction(greeting: String) {
 }
 ```
 
-```go
-// TODO example for building a transaction
-```
+```rs
+    // we need to know who is paying for the transaction, along with their signing key
+    let payer = "f8d6e0586b0a20c7";
+    let payer_private_key = "324db577a741a9b7a2eb6cef4e37e72ff01a554bdbe4bd77ef9afe1cb00d3cec";
+    let payer_private_key_id = 0;
+    let account: flow::Account = connection.get_account(payer).await?.account.unwrap();
+    let proposer = flow::TransactionProposalKey {
+        address: hex::decode(payer).unwrap(),
+        key_id: payer_private_key_id,
+        sequence_number: account.keys[payer_private_key_id as usize].sequence_number as u64,
+    };
 
-After you have successfully [built a transaction](#build-transactions) the next step in the process is to sign it.
+    let transaction = b"
+    transaction(greeting: String) {
+
+        let guest: Address
+      
+        prepare(authorizer: AuthAccount) {
+          self.guest = authorizer.address
+        }
+      
+        execute {
+          log(greeting.concat(\",\").concat(guest.toString()))
+        }
+      }
+    ";
+
+    let latest_block = connection.get_block(None, None, None).await?.block.unwrap();
+    let arg1 = Argument::str("hello world!").encode_str();
+    let built_transaction = build_transaction(transaction.to_vec(), vec![arg1], latest_block.id, 9999, proposer, vec![payer.to_owned()], payer.to_owned()).await?;
+```
 
 ### Sign Transactions
 [<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO specs here
@@ -417,21 +438,23 @@ After you have successfully [built a transaction](#build-transactions) the next 
 Flow introduces new concepts that allow for more flexibility when creating and signing transactions.
 Before trying the examples below, we recommend that you read through the [transaction signature documentation](https://docs.onflow.org/concepts/accounts-and-keys/).
 
-After you have successfully [built a transaction](#build-transactions) the next step in the process is to sign it. Flow transactions have envelope and payload signatures, and you should learn about each in the [signature documentation](https://docs.onflow.org/concepts/accounts-and-keys/#anatomy-of-a-transaction).
+After you have successfully [built a transaction](#build-transactions) the next step in the process is to sign it. Flow transactions have envelope and payload signatures, and you should learn about them in the [signature documentation](https://docs.onflow.org/concepts/accounts-and-keys/#anatomy-of-a-transaction).
 
-Quick example of building a transaction:
-```
-// TODO short example to build transaction
-```
 
 Signatures can be generated more securely using keys stored in a hardware device such as an [HSM](https://en.wikipedia.org/wiki/Hardware_security_module). The `crypto.Signer` interface is intended to be flexible enough to support a variety of signer implementations and is not limited to in-memory implementations.
 
 Simple signature example:
-```
-// TODO signature example
+```rs
+    let signature = Sign {
+        address: payer.to_owned(),
+        key_id: payer_private_key_id,
+        private_key: payer_private_key.to_owned(),
+    };
+    // here we place the signature within the Vector that is passed for the envelope signatures.
+    let signed_transaction = sign_transaction(built_transaction, vec![], vec![&signature]).await?;
 ```
 
-Flow supports great flexibility when it comes to transaction signing, we can define multiple authorizers (multi-sig transactions) and have different payer account than proposer. We will explore advanced signing scenarios bellow.
+Flow supports great flexibility when it comes to transaction signing. We can define multiple authorizers (multi-sig transactions) and even choose who will pay for the transaction. We will explore advanced signing scenarios bellow.
 
 ### [Single party, single signature](https://docs.onflow.org/concepts/transaction-signing/#single-party-single-signature)
 
@@ -444,8 +467,14 @@ Flow supports great flexibility when it comes to transaction signing, we can def
 | `0x01`  | 1      | 1.0    |
 
 **[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">](https://github.com/onflow/flow-go-sdk/tree/master/examples#single-party-single-signature)**
-```
-// TODO example
+```rs
+    let signature = Sign {
+        address: "01".to_owned(), // don't pass in the 0x prefix
+        key_id: 1,
+        private_key: "324db577a741a9b7a2eb6cef4e37e72ff01a554bdbe4bd77ef9afe1cb00d3cec".to_owned(),
+    };
+    // here we place the signature within the Vector that is passed for the envelope signatures.
+    let signed_transaction = sign_transaction(built_transaction, vec![], vec![&signature]).await?;
 ```
 
 
@@ -461,8 +490,19 @@ Flow supports great flexibility when it comes to transaction signing, we can def
 | `0x01`  | 2      | 0.5    |
 
 **[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">](https://github.com/onflow/flow-go-sdk/tree/master/examples#single-party-multiple-signatures)**
-```
-// TODO example
+```rs
+    let signature1 = Sign {
+        address: "01".to_owned(),
+        key_id: 1,
+        private_key: "324db577a741a9b7a2eb6cef4e37e72ff01a554bdbe4bd77ef9afe1cb00d3cec".to_owned(),
+    };
+    let signature2 = Sign {
+        address: "01".to_owned(),
+        key_id: 2,
+        private_key: "e408a21f73615f2a312c936818c50ff2225c16d772dbe0bd2b867ae40d9b5f0f".to_owned(),
+    };
+    // here we place both signatures within the Vector that is passed for the envelope signatures.
+    let signed_transaction = sign_transaction(built_transaction, vec![], vec![&signature1, &signature2]).await?;
 ```
 
 ### [Multiple parties](https://docs.onflow.org/concepts/transaction-signing/#multiple-parties)
@@ -479,8 +519,20 @@ Flow supports great flexibility when it comes to transaction signing, we can def
 | `0x02`  | 3      | 1.0    |
 
 **[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">](https://github.com/onflow/flow-go-sdk/tree/master/examples#multiple-parties)**
-```
-// TODO example
+```rs
+    let signature1 = Sign {
+        address: "01".to_owned(),
+        key_id: 1,
+        private_key: "324db577a741a9b7a2eb6cef4e37e72ff01a554bdbe4bd77ef9afe1cb00d3cec".to_owned(),
+    };
+    let signature2 = Sign {
+        address: "02".to_owned(),
+        key_id: 3,
+        private_key: "d48276bee1a95dd0e217dc22ac1338a694bfc5543fb202c1d8deecffd0f86282".to_owned(),
+    };
+    // here we place both signatures within the Vector that is passed for the envelope signatures.
+    let signed_transaction = sign_transaction(built_transaction, vec![], vec![&signature1, &signature2]).await?;
+
 ```
 
 ### [Multiple parties, two authorizers](https://docs.onflow.org/concepts/transaction-signing/#multiple-parties)
@@ -498,8 +550,23 @@ Flow supports great flexibility when it comes to transaction signing, we can def
 | `0x02`  | 3      | 1.0    |
 
 **[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">](https://github.com/onflow/flow-go-sdk/tree/master/examples#multiple-parties-two-authorizers)**
-```
-// TODO example
+```rs
+// In this more complicated example, we will need to specify both keys as authorizers when building the transaction
+let built_transaction = build_transaction(transaction.to_vec(), vec![], latest_block.id, 9999, proposer, vec!["01".to_owned(), "02".to_owned()], payer.to_owned()).await?;
+
+// then the signing part is actually simple
+    let signature1 = Sign {
+        address: "01".to_owned(),
+        key_id: 1,
+        private_key: "324db577a741a9b7a2eb6cef4e37e72ff01a554bdbe4bd77ef9afe1cb00d3cec".to_owned(),
+    };
+    let signature2 = Sign {
+        address: "02".to_owned(),
+        key_id: 3,
+        private_key: "d48276bee1a95dd0e217dc22ac1338a694bfc5543fb202c1d8deecffd0f86282".to_owned(),
+    };
+    let signed_transaction = sign_transaction(built_transaction, vec![&signature1], vec![&signature2]).await?;
+
 ```
 
 ### [Multiple parties, multiple signatures](https://docs.onflow.org/concepts/transaction-signing/#multiple-parties)
@@ -519,25 +586,44 @@ Flow supports great flexibility when it comes to transaction signing, we can def
 | `0x02`  | 4      | 0.5    |
 
 **[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO example link
-```
-// TODO example
-```
+```rs
+    let key1sig = Sign {
+        address: "01".to_owned(),
+        key_id: 1,
+        private_key: "324db577a741a9b7a2eb6cef4e37e72ff01a554bdbe4bd77ef9afe1cb00d3cec".to_owned(),
+    };
+    let key2sig = Sign {
+        address: "01".to_owned(),
+        key_id: 2,
+        private_key: "e408a21f73615f2a312c936818c50ff2225c16d772dbe0bd2b867ae40d9b5f0f".to_owned(),
+    };
+    let key3sig = Sign {
+        address: "02".to_owned(),
+        key_id: 3,
+        private_key: "d48276bee1a95dd0e217dc22ac1338a694bfc5543fb202c1d8deecffd0f86282".to_owned(),
+    };
+    let key4sig = Sign {
+        address: "02".to_owned(),
+        key_id: 4,
+        private_key: "38eb2ded396c557affdcca9596bcf7e8643dcc433157acdee93357c7be7693ae".to_owned(),
+    };
 
+    let signed_transaction = sign_transaction(built_transaction, vec![&key1sig, &key2sig], vec![&key3sig, &key4sig]).await?;
+```
 
 ### Send Transactions
-[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO reference here
+[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">](https://docs.rs/flow-rust-sdk/latest/flow_rust_sdk/struct.FlowConnection.html#method.send_transaction)
 
 After a transaction has been [built](#build-transactions) and [signed](#sign-transactions), it can be sent to the Flow blockchain where it will be executed. If sending was successful you can then [retrieve the transaction result](#get-transactions).
 
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO example here
-```
-// TODO send transaction example
+```rs
+    let transaction_response = connection.send_transaction(signed_transaction).await?;
 ```
 
 
 ### Create Accounts
-[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO reference here
+[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">](https://docs.rs/flow-rust-sdk/latest/flow_rust_sdk/struct.FlowConnection.html#method.create_account)
 
 On Flow, account creation happens inside a transaction. Because the network allows for a many-to-many relationship between public keys and accounts, it's not possible to derive a new account address from a public key offline. 
 
@@ -547,6 +633,8 @@ The Flow VM uses a deterministic address generation algorithm to assigen account
 Flow uses ECDSA key pairs to control access to user accounts. Each key pair can be used in combination with the SHA2-256 or SHA3-256 hashing algorithms.
 
 ⚠️ You'll need to authorize at least one public key to control your new account.
+
+⚠️ The Flow-Rust-SDK ONLY supports the SHA3-256 hashing algorithm.
 
 Flow represents ECDSA public keys in raw form without additional metadata. Each key is a single byte slice containing a concatenation of its X and Y components in big-endian byte form.
 
@@ -560,27 +648,28 @@ An account key contains the following data:
 
 Account creation happens inside a transaction, which means that somebody must pay to submit that transaction to the network. We'll call this person the account creator. Make sure you have read [sending a transaction section](#send-transactions) first. 
 
-```
-// TODO create account example
+```rs
+    let result = connection.create_account(public_keys, payer, payer_private_key, payer_private_key_id).await?;
 ```
 
 After the account creation transaction has been submitted you can retrieve the new account address by [getting the transaction result](#get-transactions). 
 
 The new account address will be emitted in a system-level `flow.AccountCreated` event.
 
-```
-// TODO get new account address
-```
 
 ### Generate Keys
-[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO reference here
-
 Flow uses [ECDSA](https://en.wikipedia.org/wiki/Elliptic_Curve_Digital_Signature_Algorithm) signatures to control access to user accounts. Each key pair can be used in combination with the `SHA2-256` or `SHA3-256` hashing algorithms.
+
+⚠️ The Flow-Rust-SDK ONLY supports the ECDSA P-256 elliptic curve with SHA3-256 Hashing.
+
+⚠️ SECURITY WARNING - the elliptic curve arithmetic used to generate keys has never been independently audited. *Use at your own risk*.
 
 Here's how to generate an ECDSA private key for the P-256 (secp256r1) curve.
 
-```
-// TODO generate key example
+```rs
+    let private_key = SigningKey::random(&mut OsRng).to_bytes();
+    println!("{}", hex::encode(private_key)); // print the hex encoded bytes
 ```
 
 The example above uses an ECDSA key pair on the P-256 (secp256r1) elliptic curve. Flow also supports the secp256k1 curve used by Bitcoin and Ethereum. Read more about [supported algorithms here](https://docs.onflow.org/concepts/accounts-and-keys/#supported-signature--hash-algorithms).
+
