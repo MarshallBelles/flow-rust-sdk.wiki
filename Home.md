@@ -466,7 +466,6 @@ Flow supports great flexibility when it comes to transaction signing. We can def
 | ------- | ------ | ------ |
 | `0x01`  | 1      | 1.0    |
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">](https://github.com/onflow/flow-go-sdk/tree/master/examples#single-party-single-signature)**
 ```rs
     let signature = Sign {
         address: "01".to_owned(), // don't pass in the 0x prefix
@@ -489,7 +488,6 @@ Flow supports great flexibility when it comes to transaction signing. We can def
 | `0x01`  | 1      | 0.5    |
 | `0x01`  | 2      | 0.5    |
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">](https://github.com/onflow/flow-go-sdk/tree/master/examples#single-party-multiple-signatures)**
 ```rs
     let signature1 = Sign {
         address: "01".to_owned(),
@@ -518,7 +516,6 @@ Flow supports great flexibility when it comes to transaction signing. We can def
 | `0x01`  | 1      | 1.0    |
 | `0x02`  | 3      | 1.0    |
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">](https://github.com/onflow/flow-go-sdk/tree/master/examples#multiple-parties)**
 ```rs
     let signature1 = Sign {
         address: "01".to_owned(),
@@ -549,7 +546,6 @@ Flow supports great flexibility when it comes to transaction signing. We can def
 | `0x01`  | 1      | 1.0    |
 | `0x02`  | 3      | 1.0    |
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">](https://github.com/onflow/flow-go-sdk/tree/master/examples#multiple-parties-two-authorizers)**
 ```rs
 // In this more complicated example, we will need to specify both keys as authorizers when building the transaction
 let built_transaction = build_transaction(transaction.to_vec(), vec![], latest_block.id, 9999, proposer, vec!["01".to_owned(), "02".to_owned()], payer.to_owned()).await?;
