@@ -433,7 +433,7 @@ transaction(greeting: String) {
 ```
 
 ### Sign Transactions
-[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">]() // TODO specs here
+[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/ref.svg" width="130">](https://docs.rs/flow-rust-sdk/latest/flow_rust_sdk/fn.sign_transaction.html)
 
 Flow introduces new concepts that allow for more flexibility when creating and signing transactions.
 Before trying the examples below, we recommend that you read through the [transaction signature documentation](https://docs.onflow.org/concepts/accounts-and-keys/).
@@ -585,7 +585,6 @@ let built_transaction = build_transaction(transaction.to_vec(), vec![], latest_b
 | `0x02`  | 3      | 0.5    |
 | `0x02`  | 4      | 0.5    |
 
-**[<img src="https://raw.githubusercontent.com/onflow/sdks/main/templates/documentation/try.svg" width="130">]()** // TODO example link
 ```rs
     let key1sig = Sign {
         address: "01".to_owned(),
